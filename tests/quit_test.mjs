@@ -57,7 +57,9 @@ console.log('scripts:', await evl(`[...document.scripts].map(s => s.getAttribute
 if (mode === 'static') {
   const display = await evl(`getComputedStyle(document.getElementById('btnQuit')).display`);
   pass('Quit button is hidden on a plain static server', display === 'none', `display=${display}`);
-  pass('app still runs on the static server', (await evl('japanInMotion.state.playing')) === true && (await serverUp(port)) === 200);
+  const dataRes = await evl(`performance.getEntriesByType('resource').map(e => e.name).filter(n => n.includes('/data/tohoku.bin')).join(',')`);
+  pass('compressed data (.bin.gz) loads from the static host', dataRes.includes('.bin.gz'), dataRes);
+  pass('app still runs on the static server', (await evl('japanInMotion.state.playing')) === true && (await evl('japanInMotion.state.ev.raw.length')) > 0);
 } else {
   await sleep(300);
   const display = await evl(`getComputedStyle(document.getElementById('btnQuit')).display`);
