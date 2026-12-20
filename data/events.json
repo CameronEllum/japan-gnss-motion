@@ -1,0 +1,83 @@
+[
+  {
+    "id": "tohoku",
+    "name": "Tōhoku 2011",
+    "title": "2011 Tōhoku earthquake",
+    "mag": 9.1,
+    "place": "2011 Great Tohoku Earthquake, Japan",
+    "originUtc": "2011-03-11T05:46:24.120Z",
+    "epicenter": { "lat": 38.297, "lon": 142.373, "depthKm": 29 },
+    "usgsUrl": "https://earthquake.usgs.gov/earthquakes/eventpage/official20110311054624120_30",
+    "gridStartUtc": "2011-03-11T05:45:00Z",
+    "rawClock": "JST",
+    "rawStartLocal": "2011-03-11T14:45:00",
+    "nSamples": 2701,
+    "focus": [-20, 240],
+    "defaultSpeed": 5,
+    "defaultLoop": false,
+    "exclude": ["0616"],
+    "excludeReason": "Station 0616 (Gifu, far field) shows a non-physical PPP excursion ramping to +4.7 m vertical at 15:19 JST; excluded as an outlier.",
+    "source": {
+      "short": "Shu & Xu (2020), PANGAEA",
+      "citation": "Shu, Yuanming; Xu, Peiliang (2020): 1-Hz PPP displacements at GEONET stations during the 2011 Tohoku Mw9.0 earthquake [dataset publication series]. PANGAEA, https://doi.org/10.1594/PANGAEA.914110",
+      "doi": "10.1594/PANGAEA.914110",
+      "url": "https://doi.pangaea.de/10.1594/PANGAEA.914110",
+      "license": "CC BY 4.0",
+      "note": "1 Hz precise-point-positioning displacements of GEONET observations, 1,221 stations nationwide, 14:45–15:30 JST."
+    }
+  },
+  {
+    "id": "noto",
+    "name": "Noto 2024",
+    "title": "2024 Noto Peninsula earthquake",
+    "mag": 7.5,
+    "place": "2024 Noto Peninsula, Japan Earthquake",
+    "originUtc": "2024-01-01T07:10:09.476Z",
+    "epicenter": { "lat": 37.4874, "lon": 137.271, "depthKm": 10 },
+    "usgsUrl": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000m0xl",
+    "gridStartUtc": "2024-01-01T06:39:42Z",
+    "rawClock": "GPST",
+    "gpsUtcOffset": 18,
+    "rawStartLocal": "2024-01-01T06:40:00",
+    "nSamples": 3600,
+    "focus": [-20, 240],
+    "defaultSpeed": 5,
+    "defaultLoop": false,
+    "view": [[36.35, 136.25], [38.25, 138.65]],
+    "source": {
+      "short": "GSI (2025), 1 Hz PPP positions",
+      "citation": "Geospatial Information Authority of Japan (2025): The 2024 Noto Peninsula earthquake: GNSS position data (1 sec). doi:10.57499/RESEARCH_2025_017",
+      "doi": "10.57499/RESEARCH_2025_017",
+      "url": "https://research-opendata.gsi.go.jp/tech_data/2025-017-C/2025-017-C-lp.html",
+      "license": "GSI Website Terms of Use",
+      "note": "1 Hz kinematic PPP positions (PRIDE-PPPAR) at 1,313 GEONET stations, 06:40–07:40 GPST. File timestamps are GPS time."
+    }
+  },
+  {
+    "id": "kumamoto",
+    "name": "Kumamoto 2026",
+    "title": "2026 Kumamoto earthquake",
+    "mag": 6.8,
+    "place": "The 2026 Kumamoto Region, Japan Earthquake",
+    "originUtc": "2026-07-28T07:27:14.658Z",
+    "epicenter": { "lat": 32.6177, "lon": 130.6601, "depthKm": 8 },
+    "usgsUrl": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tgb9",
+    "gridStartUtc": "2026-07-28T07:19:42Z",
+    "rawClock": "GPST",
+    "gpsUtcOffset": 18,
+    "rawStartLocal": "2026-07-28T07:20:00",
+    "nSamples": 1200,
+    "focus": [-12, 240],
+    "defaultSpeed": 5,
+    "defaultLoop": false,
+    "view": [[32.15, 130.05], [33.15, 131.25]],
+    "source": {
+      "short": "GSI (2026), 1-second analysis",
+      "citation": "Geospatial Information Authority of Japan (2026): 令和8年熊本地震時1秒解析データ / A one-second coordinate time series dataset during the 2026 Kumamoto earthquake. doi:10.57499/GSI_GNSS_2026_002",
+      "doi": "10.57499/GSI_GNSS_2026_002",
+      "url": "https://www.gsi.go.jp/denshi/GSI_GNSS_2026_002.html",
+      "license": "GSI Website Terms of Use",
+      "note": "1 Hz kinematic positions for the 31 GEONET stations within 60 km of the epicentre, 07:20–07:40 GPST. Fix (Q=1) epochs only; Float (Q=2) epochs are masked."
+    }
+  }
+]

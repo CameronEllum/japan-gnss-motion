@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Japan in Motion · GNSS during earthquakes</title>
+  <meta name="description" content="Watch 1,300+ GNSS stations across Japan move in real time during the 2011 Tōhoku, 2024 Noto Peninsula and 2026 Kumamoto earthquakes.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <!-- ?v= is a cache-buster: bump it together with app.js changes -->
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <div id="map" aria-label="Map of Japan with GNSS station displacement arrows"></div>
+  <canvas id="overlay" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="38" height="38">
+          <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="5.2" fill="currentColor" fill-opacity=".16"/>
+          <path d="M8 26.5 L14.5 26.5 L17.5 19 L21 30 L24.5 14 L27 26.5 L32 26.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="26.5" r="2.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Japan in Motion</span>
+        <span class="brand-sub">GNSS stations during earthquakes</span>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Choose an earthquake"></nav>
+    <button class="ghost-btn" id="btnAbout" type="button">About the data</button>
+    <button class="ghost-btn quit-btn hidden" id="btnQuit" type="button" title="Stop the local server and quit" aria-label="Stop the local server and quit">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.7 6.9a8 8 0 1 0 10.6 0"/></svg>
+      <span class="btn-label">Quit</span>
+    </button>
+  </header>
+
+  <div class="left-stack">
+    <aside class="card glass" id="eventCard" aria-live="polite"></aside>
+  </div>
+  <aside class="card glass legend" id="legend"></aside>
+
+  <aside class="card glass station-panel hidden" id="stationPanel" aria-live="polite">
+    <button class="icon-btn sp-close" id="spClose" type="button" aria-label="Close station panel">×</button>
+    <div class="sp-head">
+      <div class="sp-code" id="spCode">----</div>
+      <div class="sp-name" id="spName"></div>
+    </div>
+    <div class="sp-sub" id="spSub"></div>
+    <div class="sp-end hidden" id="spEnd"></div>
+    <div class="sp-values">
+      <div class="val"><div class="k">East</div><div class="v" id="valE">—</div></div>
+      <div class="val"><div class="k">North</div><div class="v" id="valN">—</div></div>
+      <div class="val"><div class="k">Up</div><div class="v" id="valU">—</div></div>
+    </div>
+    <canvas id="chart" aria-label="Station displacement time series"></canvas>
+    <div class="sp-foot">Displacement from the pre-event median position · 5 s smoothed · dashed line = origin time</div>
+  </aside>
+
+  <section class="player glass" id="player" aria-label="Playback controls">
+    <div class="player-top">
+      <button class="icon-btn" id="btnRestart" type="button" title="Restart at the focus window (R)" aria-label="Restart at focus start">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      </button>
+      <button class="play-btn" id="btnPlay" type="button" aria-label="Play or pause">
+        <svg id="iconPlay" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+        <svg id="iconPause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="display:none"><rect x="6" y="4.5" width="4.4" height="15" rx="1.1"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.1"/></svg>
+      </button>
+      <div class="clock">
+        <div class="clock-main"><span id="clockJst">--:--:--</span><span class="clock-tz">JST</span></div>
+        <div class="clock-sub"><span id="clockUtc">UTC --:--:--</span><span class="sep">·</span><span id="clockDelta">T−00:20</span></div>
+      </div>
+      <div class="controls-right">
+        <div class="chip-group" id="speedGroup" role="group" aria-label="Playback speed"></div>
+        <label class="toggle" title="Repeat the window from 20 s before to 4 min after the origin"><input type="checkbox" id="chkLoop"><span>Loop quake</span></label>
+        <label class="toggle" title="Trace the last 10 s of each station's path"><input type="checkbox" id="chkTrails" checked><span>Trails</span></label>
+      </div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline" id="timeline" tabindex="0" role="slider" aria-label="Time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="tl-focus" id="tlFocus"></div>
+        <div class="tl-progress" id="tlProgress"></div>
+        <div class="tl-origin" id="tlOrigin" title="Earthquake origin time"><i></i></div>
+        <div class="tl-ticks" id="tlTicks"></div>
+        <div class="tl-thumb" id="tlThumb"></div>
+      </div>
+      <div class="tl-labels" id="tlLabels"></div>
+    </div>
+  </section>
+
+  <div class="tooltip hidden" id="tooltip"></div>
+
+  <div class="loading hidden" id="loading"><div class="spinner"></div><span id="loadingText">Loading…</span></div>
+  <div class="error hidden" id="errorBox"></div>
+
+  <dialog class="about glass" id="about">
+    <button class="icon-btn about-close" id="aboutClose" type="button" aria-label="Close">×</button>
+    <h2>Watching Japan move</h2>
+    <p>Every dot on this map is a GEONET station — one of about 1,300 continuous GNSS sites operated by the Geospatial Information Authority of Japan (GSI). The arrows show where each station is at the current instant, compared with its position just before the earthquake.</p>
+
+    <h3>How to read the map</h3>
+    <ul>
+      <li><b>Horizontal displacement</b> — the arrow points in the direction the station moved (east/north). Length is square-root scaled: the longest arrow equals the event's largest displacement, and short arrows are exaggerated so smaller motions stay visible.</li>
+      <li><b>Vertical motion</b> — arrow colour shows up (red) or down (blue). Below 1 cm, arrows stay grey.</li>
+      <li><b>Trails</b> trace where the tip of the arrow has been over the previous 10 seconds — during the rupture you can see the stations shake before they settle at their permanent offset.</li>
+      <li><b>Hollow ring (○)</b> — the station's source recording has ended at that point, so its arrow stops. Hover it or open its panel to see the end time. Tōhoku has 31 such stations (17 of them within five minutes of the origin — the PPP series simply stop, likely from loss of lock in strong shaking); Noto has 4; Kumamoto has 3 that switch to Float.</li>
+      <li><b>Click any station</b> to see its east, north and up time series.</li>
+    </ul>
+
+    <h3>Processing</h3>
+    <ul>
+      <li>Each 1-second position series is expressed as local East/North/Up displacement relative to the station's median position in the few tens of seconds before the origin time.</li>
+      <li>A 5-second centred moving average suppresses positioning noise while keeping the rupture's few-seconds onset visible.</li>
+      <li>GSI's Noto (2024) and Kumamoto (2026) files carry <b>GPS time</b> (GPST = UTC + 18 s); timestamps were converted to UTC/JST. The Tōhoku (2011) files are labelled in JST. Origin times, epicentres and magnitudes are from the USGS catalogue.</li>
+      <li>Kumamoto: Float (Q=2) epochs can jump when the solution quality changes, so only Fix (Q=1) epochs are used; the series stop where a station switches to Float.</li>
+      <li>Tōhoku: station 0616 was excluded — its PPP solution has a non-physical excursion reaching +4.7 m vertical in the far field. No other stations were removed; far-field PPP noise of a few centimetres remains visible in the Tōhoku data.</li>
+      <li>Playback arrows interpolate linearly between 1-second samples; the time slider and readouts use the original 1 Hz epochs. Nothing is extrapolated past a station's last valid sample.</li>
+      <li><b>Playback</b> starts 20 s before the origin (12 s for Kumamoto) and, with <b>Loop quake</b> off, runs once through the whole recording and stops at the end. Tick <b>Loop quake</b> to repeat the highlighted window from 20 s before to 4 min after the origin and jump back to its start: Tōhoku 14:46:04–14:50:24 JST, Noto 16:09:49–16:14:09 JST, Kumamoto 16:27:02–16:31:14 JST. Speeds are ×1, ×5, ×20 and ×50.</li>
+    </ul>
+
+    <h3>Data</h3>
+    <ul class="citations">
+      <li><b>Tōhoku 2011</b> — Shu, Y.; Xu, P. (2020): <i>1-Hz PPP displacements at GEONET stations during the 2011 Tohoku Mw9.0 earthquake</i>. PANGAEA. <a href="https://doi.org/10.1594/PANGAEA.914110" target="_blank" rel="noopener">doi:10.1594/PANGAEA.914110</a> (CC BY 4.0).</li>
+      <li><b>Noto 2024</b> — Geospatial Information Authority of Japan (2025): <i>The 2024 Noto Peninsula earthquake: GNSS position data (1 sec)</i>. <a href="https://doi.org/10.57499/RESEARCH_2025_017" target="_blank" rel="noopener">doi:10.57499/RESEARCH_2025_017</a>.</li>
+      <li><b>Kumamoto 2026</b> — Geospatial Information Authority of Japan (2026): <i>令和8年熊本地震時1秒解析データ / A one-second coordinate time series dataset during the 2026 Kumamoto earthquake</i>. <a href="https://doi.org/10.57499/GSI_GNSS_2026_002" target="_blank" rel="noopener">doi:10.57499/GSI_GNSS_2026_002</a>.</li>
+    </ul>
+    <p class="about-small">Underlying GNSS observations: Geospatial Information Authority of Japan (GEONET). The displacement data on this page were created by editing: (1) GSI one-second analysis datasets for the 2024 Noto Peninsula earthquake (doi:10.57499/RESEARCH_2025_017) and the 2026 Kumamoto earthquake (doi:10.57499/GSI_GNSS_2026_002); and (2) Shu &amp; Xu (2020), PANGAEA (doi:10.1594/PANGAEA.914110, CC BY 4.0). Modifications are described above and in the NOTICE file. Basemap: Esri World Dark Gray Canvas — © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community. Mapping library: Leaflet. Code: MIT licence (LICENSE); data licences: NOTICE.</p>
+
+    <h3>Controls</h3>
+    <p><kbd>Space</kbd> play / pause · <kbd>←</kbd> <kbd>→</kbd> step 1 s (<kbd>Shift</kbd> = 10 s) · <kbd>R</kbd> restart · <kbd>Esc</kbd> close panel · drag the slider to scrub the full recording.</p>
+  </dialog>
+
+  <dialog class="about glass quit-dialog" id="quitDialog" aria-labelledby="quitTitle">
+    <h2 id="quitTitle">Stop the server?</h2>
+    <p id="quitMsg"></p>
+    <p class="about-small" id="quitHint"></p>
+    <div class="quit-actions">
+      <button class="ghost-btn" id="quitCancel" type="button">Cancel</button>
+      <button class="ghost-btn quit-confirm" id="quitConfirm" type="button">Stop server</button>
+    </div>
+  </dialog>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>

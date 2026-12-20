@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+*.pyc
+
+# Raw source archives (scripts/download.py) are not committed; provenance is
+# pinned by DOI in data/events.json and NOTICE.
+data/raw/
+
+# web/data/*.bin.gz and *.json are committed. The uncompressed .bin copies are
+# a local fallback only (the app prefers .bin.gz).
+web/data/*.bin
+
+# browser-test artefacts
+tests/screenshots/

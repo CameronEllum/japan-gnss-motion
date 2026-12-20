@@ -1,0 +1,106 @@
+Japan in Motion — data licences, attribution and modifications
+================================================================
+
+The source code and documentation in this repository are licensed under the
+MIT License (see LICENSE). The GNSS datasets described below, and the derived
+displacement data generated from them (web/data/tohoku.*, web/data/noto.*,
+web/data/kumamoto.*), are NOT covered by the MIT License; they remain under
+the licences of their sources, as set out here.
+
+All three derived datasets were edited by the author of this repository. The
+edits are not endorsed by the Geospatial Information Authority of Japan (GSI)
+or PANGAEA, and the edited data must not be presented in a way that could be
+misconstrued as having been created or endorsed by them.
+
+
+1. 2011 Tohoku earthquake — web/data/tohoku.json, web/data/tohoku.bin.gz
+---------------------------------------------------------------------------
+Source
+  Shu, Yuanming; Xu, Peiliang (2020): 1-Hz PPP displacements at GEONET
+  stations during the 2011 Tohoku Mw9.0 earthquake [dataset publication
+  series]. PANGAEA. https://doi.org/10.1594/PANGAEA.914110
+  Underlying observations: GEONET, Geospatial Information Authority of Japan.
+
+Licence
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+Modifications
+  - The 1,221 station files (JST timestamps, 2011-03-11 14:45–15:30) were put
+    on a 1-second grid (missing epochs = NaN).
+  - Each component (East/North/Up, originally cm) was expressed relative to
+    the station's median over the samples before the origin time.
+  - A 5-second centred, NaN-aware moving average was applied; values were
+    quantised to 0.1 cm (1 mm) int16 (missing = -32768) and gzip-compressed.
+  - Station 0616 was excluded because its PPP solution contains a non-physical
+    vertical excursion (reaching +4.7 m in the far field); 1,220 stations
+    remain. No other station was removed.
+  - Station coordinates are those supplied in the source files. Records that
+    end early are kept as-is (no extrapolation).
+
+
+2. 2024 Noto Peninsula earthquake — web/data/noto.json, web/data/noto.bin.gz
+---------------------------------------------------------------------------
+Source
+  Geospatial Information Authority of Japan (2025): The 2024 Noto Peninsula
+  earthquake: GNSS position data (1 sec). doi:10.57499/RESEARCH_2025_017
+  https://research-opendata.gsi.go.jp/tech_data/2025-017-C/2025-017-C-lp.html
+  (1 Hz kinematic PPP positions computed with PRIDE-PPPAR at 1,313 GEONET
+  stations, 2024-01-01 06:40–07:40 GPST.)
+
+Licence
+  Geospatial Information Authority of Japan Website Terms of Use
+  https://www.gsi.go.jp/ENGLISH/page_e30286.html
+  (content subject to the Public Data License 1.0, PDL 1.0)
+
+Modifications
+  - File timestamps (GPS time) were converted to UTC by subtracting the
+    18-second GPS-UTC offset and placed on a 1-second grid.
+  - ECEF XYZ positions were converted to local East/North/Up displacements
+    relative to each station's pre-event median; station latitude/longitude
+    were derived from the mean ECEF position.
+  - 5-second NaN-aware smoothing, 0.1 cm int16 quantisation and gzip
+    compression were applied. Records ending before the window are kept as-is.
+
+
+3. 2026 Kumamoto earthquake — web/data/kumamoto.json, web/data/kumamoto.bin.gz
+------------------------------------------------------------------------------
+Source
+  Geospatial Information Authority of Japan (2026): 令和8年熊本地震時1秒解析
+  データ / A one-second coordinate time series dataset during the 2026
+  Kumamoto earthquake. doi:10.57499/GSI_GNSS_2026_002
+  https://www.gsi.go.jp/denshi/GSI_GNSS_2026_002.html
+  (1 Hz kinematic positions for the 31 GEONET stations within 60 km of the
+  epicentre, 2026-07-28 07:20–07:40 GPST.)
+
+Licence
+  Geospatial Information Authority of Japan Website Terms of Use
+  https://www.gsi.go.jp/ENGLISH/page_e30286.html
+  (content subject to the Public Data License 1.0, PDL 1.0)
+
+Modifications
+  - File timestamps (GPS time) were converted to UTC (-18 s) and placed on a
+    1-second grid.
+  - Float (Q = 2) epochs were masked as missing; only Fix (Q = 1) epochs were
+    used. Three stations switch permanently to Float after the earthquake and
+    their records therefore end there.
+  - ECEF XYZ was converted to local East/North/Up displacements relative to
+    each station's pre-event median, followed by 5-second smoothing, 0.1 cm
+    int16 quantisation and gzip compression.
+  - Station identifiers, names and coordinates come from the station_metadata
+    file distributed with the dataset.
+
+
+Other data and components
+-------------------------
+- Event origin times, epicentres and magnitudes are from the USGS earthquake
+  catalogue (public domain): 
+  https://earthquake.usgs.gov/earthquakes/eventpage/official20110311054624120_30
+  https://earthquake.usgs.gov/earthquakes/eventpage/us6000m0xl
+  https://earthquake.usgs.gov/earthquakes/eventpage/us6000tgb9
+- Basemap tiles: Esri World Dark Gray Canvas — © Esri, HERE, Garmin,
+  © OpenStreetMap contributors, and the GIS user community. Tiles are loaded
+  from Esri's service at runtime and are not included in this repository.
+- Leaflet 1.9.4 (BSD-2-Clause) is vendored under web/vendor/leaflet/.
+- Raw source archives are not redistributed here; scripts/download.py fetches
+  them from the publishers' URLs above.
